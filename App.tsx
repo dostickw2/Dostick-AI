@@ -5,15 +5,17 @@ import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
 import Auth from './components/Auth';
 import SettingsModal from './components/SettingsModal';
+import ShareModal from './components/ShareModal';
 import { gemini } from './geminiService';
 
-const APP_VERSION = "3.6.1-vision";
+const APP_VERSION = "3.7.0-share";
 
 const App: React.FC = () => {
   const [theme, setTheme] = useState<Theme>(Theme.LIGHT);
   const [lang, setLang] = useState<Language>(Language.RU);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [chats, setChats] = useState<ChatSession[]>([]);
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -22,10 +24,10 @@ const App: React.FC = () => {
   const [learningProfile, setLearningProfile] = useState<UserLearningProfile>(() => {
     const saved = localStorage.getItem('dostick_learning');
     return saved ? JSON.parse(saved) : {
-      preferences: "Minimalist intelligence enthusiast.",
+      preferences: "First message persistence active.",
       vocabulary: [],
       interactionCount: 0,
-      learnedKnowledge: "Initial core dataset loaded.",
+      learnedKnowledge: "Learning engine warm-up.",
       evolutionLevel: 1
     };
   });
@@ -36,9 +38,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const savedUser = localStorage.getItem('dostick_user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    if (savedUser) setUser(JSON.parse(savedUser));
     const savedLang = localStorage.getItem('dostick_lang') as Language;
     if (savedLang) setLang(savedLang);
     const savedTheme = localStorage.getItem('dostick_theme') as Theme;
@@ -73,7 +73,7 @@ const App: React.FC = () => {
       const defaultChatId = Date.now().toString();
       const defaultChat: ChatSession = {
         id: defaultChatId,
-        title: lang === Language.RU ? "Сессия Эволюции" : "Evolution Session",
+        title: lang === Language.RU ? "Первая эволюция" : "First Evolution",
         messages: [],
         createdAt: Date.now()
       };
@@ -93,7 +93,7 @@ const App: React.FC = () => {
   const handleCreateChat = () => {
     const newChat: ChatSession = {
       id: Date.now().toString(),
-      title: lang === Language.RU ? "Новая беседа" : "New Conversation",
+      title: lang === Language.RU ? "Диалог" : "Dialogue",
       messages: [],
       createdAt: Date.now()
     };
@@ -118,7 +118,7 @@ const App: React.FC = () => {
     const newMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
-      text: isCreationMode ? (lang === Language.RU ? `🎨 Создай: ${text}` : `🎨 Create: ${text}`) : text,
+      text: isCreationMode ? (lang === Language.RU ? `🎨 Visualize: ${text}` : `🎨 Visualize: ${text}`) : text,
       timestamp: Date.now(),
       image
     };
@@ -134,13 +134,12 @@ const App: React.FC = () => {
 
     try {
       let botMessage: Message;
-
       if (isCreationMode) {
         const result = await gemini.generateImage(text, lang);
         botMessage = {
-          id: (Date.now() + 1).toString(),
+          id: Date.now().toString(),
           role: 'model',
-          text: result.description || (lang === Language.RU ? "Ваш шедевр готов." : "Your masterpiece is ready."),
+          text: result.description || (lang === Language.RU ? "Готово." : "Completed."),
           image: result.imageUrl,
           timestamp: Date.now()
         };
@@ -153,7 +152,7 @@ const App: React.FC = () => {
           learningProfile
         );
         botMessage = {
-          id: (Date.now() + 1).toString(),
+          id: Date.now().toString(),
           role: 'model',
           text: responseText,
           timestamp: Date.now()
@@ -166,28 +165,14 @@ const App: React.FC = () => {
           : c
       ));
 
-      // Learning distillation
-      const newSessionHistory = [...currentChat.messages, newMessage, botMessage];
-      const learningUpdate = await gemini.distillLearning(newSessionHistory, learningProfile);
-      
+      const learningUpdate = await gemini.distillLearning([...currentChat.messages, newMessage, botMessage], learningProfile);
       setLearningProfile(prev => ({
         ...prev,
         ...learningUpdate,
         interactionCount: prev.interactionCount + 1
       }));
-
     } catch (err) {
-      const errorMsg: Message = {
-        id: Date.now().toString(),
-        role: 'model',
-        text: lang === Language.RU ? "Извините, произошла ошибка при создании." : "Sorry, an error occurred during creation.",
-        timestamp: Date.now()
-      };
-      setChats(prev => prev.map(c => 
-        c.id === activeChatId 
-          ? { ...c, messages: [...c.messages, errorMsg] } 
-          : c
-      ));
+       console.error(err);
     }
   };
 
@@ -197,61 +182,30 @@ const App: React.FC = () => {
     <div className={`flex h-screen w-full transition-colors duration-500 overflow-hidden
       ${theme === Theme.LIGHT ? 'bg-[#F5F5DC] text-slate-800' : 'bg-[#001f3f] text-slate-100'}`}>
       
-      {!user && (
-        <Auth 
-          onRegister={handleRegister} 
-          theme={theme} 
-          lang={lang} 
-          onToggleLanguage={toggleLanguage} 
-          onToggleTheme={toggleTheme}
-        />
-      )}
+      {!user && <Auth onRegister={handleRegister} theme={theme} lang={lang} onToggleLanguage={toggleLanguage} onToggleTheme={toggleTheme} />}
 
       <SettingsModal 
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        theme={theme}
-        lang={lang}
-        toggleLanguage={toggleLanguage}
-        user={user}
-        onLogout={handleLogout}
-        version={APP_VERSION}
-        learningProfile={learningProfile}
+        isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} theme={theme} lang={lang} 
+        toggleLanguage={toggleLanguage} user={user} onLogout={handleLogout} version={APP_VERSION} learningProfile={learningProfile}
       />
 
+      <ShareModal isOpen={shareOpen} onClose={() => setShareOpen(false)} theme={theme} lang={lang} />
+
       <Sidebar 
-        isOpen={sidebarOpen} 
-        setIsOpen={setSidebarOpen} 
-        chats={chats}
-        activeChatId={activeChatId}
-        setActiveChatId={setActiveChatId}
-        projects={projects}
-        onCreateChat={handleCreateChat}
-        onCreateProject={handleCreateProject}
-        theme={theme}
-        toggleTheme={toggleTheme}
-        lang={lang}
-        onOpenSettings={() => setSettingsOpen(true)}
+        isOpen={sidebarOpen} setIsOpen={setSidebarOpen} chats={chats} activeChatId={activeChatId}
+        setActiveChatId={setActiveChatId} projects={projects} onCreateChat={handleCreateChat}
+        onCreateProject={handleCreateProject} theme={theme} toggleTheme={toggleTheme} lang={lang}
+        onOpenSettings={() => setSettingsOpen(true)} onOpenShare={() => setShareOpen(true)}
         evolutionLevel={learningProfile.evolutionLevel}
       />
 
       <main className="flex-1 flex flex-col relative overflow-hidden">
         {!sidebarOpen && (
-          <button 
-            onClick={() => setSidebarOpen(true)}
-            className="absolute left-4 top-4 z-50 p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-all"
-          >
-            <i className="fa-solid fa-chevron-right text-lg"></i>
+          <button onClick={() => setSidebarOpen(true)} className="absolute left-4 top-4 z-50 p-3 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5 transition-all">
+            <i className="fa-solid fa-chevron-right text-sm"></i>
           </button>
         )}
-
-        <ChatArea 
-          chat={activeChat} 
-          onSendMessage={handleSendMessage}
-          theme={theme}
-          lang={lang}
-          user={user}
-        />
+        <ChatArea chat={activeChat} onSendMessage={handleSendMessage} theme={theme} lang={lang} user={user} />
       </main>
     </div>
   );

@@ -15,6 +15,7 @@ interface SidebarProps {
   toggleTheme: () => void;
   lang: Language;
   onOpenSettings: () => void;
+  onOpenShare: () => void;
   evolutionLevel: number;
 }
 
@@ -31,16 +32,16 @@ const Sidebar: React.FC<SidebarProps> = ({
   toggleTheme,
   lang,
   onOpenSettings,
+  onOpenShare,
   evolutionLevel
 }) => {
   const isLight = theme === Theme.LIGHT;
 
   return (
-    <div className={`h-full transition-all duration-500 flex flex-col 
+    <div className={`h-full transition-all duration-500 flex flex-col z-50
       ${isOpen ? 'w-64' : 'w-14'} 
       ${isLight ? 'bg-[#FDFDF7]' : 'bg-[#001730]'}`}>
       
-      {/* Header */}
       <div className="p-4 flex items-center justify-between">
         {isOpen ? (
           <div className="flex flex-col">
@@ -67,7 +68,6 @@ const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* Quick Actions */}
       <div className={`px-3 flex flex-col gap-2 mt-6 ${!isOpen && 'items-center'}`}>
         <button 
           onClick={onCreateChat}
@@ -90,9 +90,19 @@ const Sidebar: React.FC<SidebarProps> = ({
           <i className="fa-solid fa-folder text-[10px] opacity-40"></i>
           {isOpen && <span className="text-[13px] font-medium opacity-60">{lang === Language.RU ? 'Новый проект' : 'New Project'}</span>}
         </button>
+
+        <button 
+          onClick={onOpenShare}
+          className={`flex items-center gap-3 p-3 rounded-2xl transition-all
+            ${isLight ? 'bg-indigo-500/5 text-indigo-600' : 'bg-indigo-500/10 text-indigo-300'}
+            ${!isOpen ? 'w-10 h-10 justify-center' : 'w-full'}`}
+          title={lang === Language.RU ? 'Поделиться' : 'Share Project'}
+        >
+          <i className="fa-solid fa-share-nodes text-[10px]"></i>
+          {isOpen && <span className="text-[13px] font-bold uppercase tracking-widest">{lang === Language.RU ? 'Поделиться' : 'Share'}</span>}
+        </button>
       </div>
 
-      {/* History */}
       <div className="flex-1 overflow-y-auto custom-scrollbar mt-8 space-y-6">
         {isOpen && (
           <div className="px-4">
@@ -115,16 +125,14 @@ const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* Footer Controls */}
       <div className={`p-4 space-y-2`}>
         <button 
           onClick={toggleTheme}
           className={`w-full flex items-center gap-3 p-2 transition-all rounded-2xl hover:bg-black/5 dark:hover:bg-white/5
             ${!isOpen && 'justify-center'}`}
-          title={lang === Language.RU ? 'Сменить тему' : 'Toggle Theme'}
         >
           <div className={`w-6 h-6 rounded-xl border border-black/10 flex items-center justify-center transition-all
-            ${isLight ? 'bg-indigo-500 border-indigo-500 shadow-sm shadow-indigo-500/30' : 'bg-transparent border-white/20'}`}>
+            ${isLight ? 'bg-indigo-500 border-indigo-500' : 'bg-transparent border-white/20'}`}>
             <i className={`fa-solid ${isLight ? 'fa-sun' : 'fa-moon'} text-[10px] ${isLight ? 'text-white' : 'text-white/40'}`}></i>
           </div>
           {isOpen && <span className="text-[12px] opacity-40 font-medium">{isLight ? (lang === Language.RU ? 'Светлая' : 'Light') : (lang === Language.RU ? 'Темная' : 'Dark')}</span>}
@@ -134,7 +142,6 @@ const Sidebar: React.FC<SidebarProps> = ({
           onClick={onOpenSettings}
           className={`w-full flex items-center gap-3 p-2 transition-all rounded-2xl hover:bg-black/5 dark:hover:bg-white/5
             ${!isOpen && 'justify-center'}`}
-          title={lang === Language.RU ? 'Настройки' : 'Settings'}
         >
           <div className={`w-6 h-6 rounded-xl border border-black/10 flex items-center justify-center transition-all
             ${isLight ? 'bg-white' : 'bg-white/10'}`}>

@@ -70,7 +70,6 @@ const ChatArea: React.FC<ChatAreaProps> = ({ chat, onSendMessage, theme, lang, u
 
   return (
     <div className="flex-1 flex flex-col h-full">
-      {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar px-6 md:px-12 pt-12 space-y-12 pb-12">
         {chat.messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center space-y-6">
@@ -78,7 +77,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({ chat, onSendMessage, theme, lang, u
               <h1 className="text-3xl font-light tracking-tight opacity-80">{lang === Language.RU ? 'Привет' : 'Hello'}, {user?.name}</h1>
               <div className={`px-4 py-2 rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] border
                 ${isLight ? 'bg-black/5 border-transparent opacity-30' : 'bg-white/5 border-transparent opacity-30'}`}>
-                {lang === Language.RU ? 'Интеллект Dostick активен' : 'Dostick Intelligence Active'}
+                {lang === Language.RU ? 'Dostick Intelligence: Фокус на первом сообщении' : 'Dostick Intelligence: First message focus'}
               </div>
             </div>
           </div>
@@ -94,7 +93,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({ chat, onSendMessage, theme, lang, u
               <div className={`group flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
                 {m.image && (
                   <div className="relative mb-4 group/img">
-                    <img src={m.image} alt="Visual Content" className="max-w-xs md:max-w-md rounded-[2rem] shadow-2xl border border-black/5 p-1 transition-transform group-hover/img:scale-[1.02]" />
+                    <img src={m.image} alt="Visual" className="max-w-xs md:max-w-md rounded-[2rem] shadow-2xl border border-black/5 p-1 transition-transform group-hover/img:scale-[1.02]" />
                     {m.role === 'model' && (
                        <div className="absolute top-4 right-4 bg-black/40 backdrop-blur-md text-white text-[8px] font-bold px-3 py-1.5 rounded-full uppercase tracking-widest opacity-0 group-hover/img:opacity-100 transition-opacity">
                          {lang === Language.RU ? 'Сгенерировано AI' : 'AI Generated'}
@@ -120,38 +119,31 @@ const ChatArea: React.FC<ChatAreaProps> = ({ chat, onSendMessage, theme, lang, u
           <div className="flex flex-col gap-3 animate-pulse">
              <div className="flex items-center gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest opacity-20">
-                  {status === 'thinking' 
-                    ? (lang === Language.RU ? 'Думаю...' : 'Thinking...') 
-                    : status === 'creating' 
-                    ? (lang === Language.RU ? 'Создаю визуализацию...' : 'Creating visualization...')
-                    : (lang === Language.RU ? 'Пишу...' : 'Writing...')}
+                  {status === 'thinking' ? (lang === Language.RU ? 'Думаю...' : 'Thinking...') : (lang === Language.RU ? 'Создаю...' : 'Creating...')}
                 </span>
              </div>
              <div className="flex gap-1.5 p-3 rounded-2xl bg-black/5 dark:bg-white/5 w-fit">
-                <div className={`w-1.5 h-1.5 rounded-full opacity-40 animate-bounce ${status === 'creating' ? 'bg-indigo-500' : 'bg-current'}`}></div>
-                <div className={`w-1.5 h-1.5 rounded-full opacity-40 animate-bounce [animation-delay:0.2s] ${status === 'creating' ? 'bg-indigo-500' : 'bg-current'}`}></div>
-                <div className={`w-1.5 h-1.5 rounded-full opacity-40 animate-bounce [animation-delay:0.4s] ${status === 'creating' ? 'bg-indigo-500' : 'bg-current'}`}></div>
+                <div className="w-1.5 h-1.5 rounded-full opacity-40 animate-bounce bg-current"></div>
+                <div className="w-1.5 h-1.5 rounded-full opacity-40 animate-bounce [animation-delay:0.2s] bg-current"></div>
+                <div className="w-1.5 h-1.5 rounded-full opacity-40 animate-bounce [animation-delay:0.4s] bg-current"></div>
              </div>
           </div>
         )}
       </div>
 
-      {/* Input Area */}
       <div className="p-6 md:p-12 pt-0">
         <div className={`max-w-3xl mx-auto transition-all duration-500 rounded-[2.5rem] p-4 border relative
-          ${isLight ? 'bg-[#FDFDF7] border-black/5 shadow-xl shadow-black/5' : 'bg-white/5 border-white/10 shadow-2xl shadow-black/50'}
-          ${isCreationMode ? 'ring-2 ring-indigo-500/30' : ''}`}>
+          ${isLight ? 'bg-[#FDFDF7] border-black/5 shadow-xl' : 'bg-white/5 border-white/10 shadow-2xl'}`}>
           
           {selectedImage && (
-            <div className={`px-3 py-3 flex items-center gap-3 mb-3 animate-in slide-in-from-bottom-2 rounded-2xl
-              ${isLight ? 'bg-black/5' : 'bg-white/5'}`}>
+            <div className="px-3 py-3 flex items-center gap-3 mb-3 animate-in slide-in-from-bottom-2 rounded-2xl bg-black/5 dark:bg-white/5">
                <div className="relative group">
                  <img src={selectedImage} alt="Preview" className="w-12 h-12 rounded-xl object-cover border border-black/5" />
-                 <button onClick={() => setSelectedImage(null)} className="absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-lg flex items-center justify-center text-[8px] transition-all">
+                 <button onClick={() => setSelectedImage(null)} className="absolute -top-1.5 -right-1.5 bg-red-500 text-white w-5 h-5 rounded-lg flex items-center justify-center text-[8px]">
                    <i className="fa-solid fa-xmark"></i>
                  </button>
                </div>
-               <span className="text-[10px] opacity-30 font-bold uppercase tracking-widest">{lang === Language.RU ? 'Визуальный контекст' : 'Visual Context'}</span>
+               <span className="text-[10px] opacity-30 font-bold uppercase tracking-widest">{lang === Language.RU ? 'Контекст' : 'Context'}</span>
             </div>
           )}
 
@@ -166,33 +158,33 @@ const ChatArea: React.FC<ChatAreaProps> = ({ chat, onSendMessage, theme, lang, u
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={isCreationMode 
-                ? (lang === Language.RU ? "Опишите образ для создания..." : "Describe the image to create...") 
-                : (lang === Language.RU ? "Спросите Dostick..." : "Message Dostick...")}
-              className="flex-1 bg-transparent border-none focus:ring-0 text-[15px] py-2 outline-none opacity-60 focus:opacity-100 transition-opacity"
+                ? (lang === Language.RU ? "Опишите образ..." : "Describe image...") 
+                : (lang === Language.RU ? "Напишите Dostick..." : "Message Dostick...")}
+              className="flex-1 bg-transparent border-none focus:ring-0 text-[15px] py-2 outline-none opacity-60 focus:opacity-100"
             />
             
             <div className="flex items-center gap-2">
               <button 
                 type="submit" 
                 disabled={!input.trim() && !selectedImage}
-                className={`px-5 py-2 rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] transition-all
+                className={`px-6 py-2 rounded-2xl text-[10px] font-bold uppercase tracking-[0.2em] transition-all
                   ${(input.trim() || selectedImage) 
                     ? 'bg-indigo-600 text-white opacity-100 shadow-lg shadow-indigo-600/20 active:scale-95' 
-                    : 'opacity-0 cursor-default'}`}
+                    : 'opacity-20 cursor-default grayscale'}`}
               >
-                {lang === Language.RU ? 'Отправить' : 'Send'}
+                {lang === Language.RU ? 'Send' : 'Send'}
               </button>
 
               <button 
                 type="button"
                 onClick={() => setIsCreationMode(!isCreationMode)}
-                className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all
                   ${isCreationMode 
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' 
-                    : 'bg-black/5 dark:bg-white/5 opacity-40 hover:opacity-100'}`}
+                    ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/40 scale-110' 
+                    : 'bg-black/5 dark:bg-white/5 opacity-40 hover:opacity-100 hover:scale-105'}`}
                 title={lang === Language.RU ? 'Режим рисования' : 'Creation Mode'}
               >
-                <i className="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+                <i className="fa-solid fa-wand-magic-sparkles text-xs"></i>
               </button>
             </div>
           </form>
