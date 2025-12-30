@@ -1,0 +1,7 @@
+{
+  "name": "Dostick AI",
+  "description": "A high-performance minimalist LLM companion with advanced vision capabilities, featuring a customizable learning engine and elegant pastel/navy themes.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
